@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hola Bonjour</title>
+<meta name="description" content="Picture flashcards and listening quizzes for children learning Spanish and French.">
+<meta name="theme-color" content="#ffd84d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hola Bonjour">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#fff8e1; --panel:#ffffff; --ink:#2b2140; --muted:#6b6080; --line:#f0e2b6;
+  --accent:#ff7a59; --good:#2fb36b; --bad:#e5484d; --star:#ffb400;
+  --font:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Nunito",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px}
+body{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:16px;min-height:100svh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+header{display:flex;align-items:center;gap:10px;min-height:52px}
+header h1{flex:1;margin:0;font-size:1.35rem;text-align:center}
+.back{width:52px;height:52px;border-radius:50%;background:var(--panel);border:2px solid var(--line);font-size:1.4rem}
+.spacer{width:52px}
+.lead{text-align:center;color:var(--muted);margin:0}
+
+/* Home: two big language buttons */
+.langs{display:grid;gap:16px;margin-top:8px}
+.lang{background:var(--panel);border:3px solid var(--line);border-radius:28px;padding:26px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 6px 0 var(--line)}
+.lang:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.lang .flag{font-size:4rem;line-height:1}
+.lang .nm{font-size:1.6rem;font-weight:700}
+.lang .hi{color:var(--muted)}
+.lang .tot{color:var(--star);font-weight:700}
+
+/* Topic grid */
+.topics{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.topic{background:var(--panel);border:3px solid var(--line);border-radius:22px;padding:16px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 5px 0 var(--line)}
+.topic:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.topic .ic{font-size:2.8rem;line-height:1.1}
+.topic .fn{font-weight:700;font-size:1.05rem;text-align:center}
+.topic .en{color:var(--muted);font-size:.85rem}
+.stars{letter-spacing:2px;font-size:1rem}
+.stars .on{color:var(--star)} .stars .off{color:#e6dcc0}
+
+/* Mode pick */
+.modes{display:grid;gap:14px}
+.mode{border-radius:24px;padding:22px;font-size:1.4rem;font-weight:700;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.mode small{display:block;font-weight:400;font-size:.9rem;opacity:.9}
+.mode:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.m-learn{background:#4aa3ff} .m-quiz{background:var(--accent)}
+
+/* Flashcard */
+.card{background:var(--panel);border:3px solid var(--line);border-radius:32px;padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;box-shadow:0 6px 0 var(--line);width:100%}
+.card .pic{font-size:7rem;line-height:1.1}
+.card .word{font-size:2.2rem;font-weight:700}
+.card .eng{color:var(--muted);font-size:1.1rem}
+.card .tap{color:var(--muted);font-size:.85rem}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.round{width:72px;height:72px;border-radius:50%;background:var(--panel);border:3px solid var(--line);font-size:1.8rem}
+.round:disabled{opacity:.35}
+.count{color:var(--muted)}
+.go{background:var(--accent);color:#fff;border-radius:22px;padding:18px;font-size:1.25rem;font-weight:700;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+
+/* Quiz */
+.q{display:flex;flex-direction:column;align-items:center;gap:6px}
+.speak{width:110px;height:110px;border-radius:50%;background:#4aa3ff;color:#fff;font-size:3rem;box-shadow:0 6px 0 #2f7fd0}
+.speak:active{transform:translateY(4px);box-shadow:0 2px 0 #2f7fd0}
+.q .word{font-size:2rem;font-weight:700;text-align:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{background:var(--panel);border:3px solid var(--line);border-radius:24px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;box-shadow:0 5px 0 var(--line)}
+.opt .pic{font-size:3.6rem;line-height:1.15}
+.opt .eng{color:var(--muted);font-size:.85rem}
+.opt.right{border-color:var(--good);background:#e5f8ee}
+.opt.wrong{border-color:var(--bad);background:#fde8e8;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.dots{display:flex;justify-content:center;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:#eadfbf}
+.dots i.ok{background:var(--good)} .dots i.no{background:var(--bad)} .dots i.now{background:var(--ink)}
+
+/* Result */
+.result{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.result .big{font-size:5rem;line-height:1}
+.result .stars{font-size:3rem}
+.result p{margin:0;font-size:1.3rem}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+// [emoji, English, Spanish, French]. Nouns carry their article so children learn the gender too.
+const TOPICS = [
+  {id:'animals', icon:'🐶', en:'Animals', es:'Los animales', fr:'Les animaux', words:[
+    ['🐶','dog','el perro','le chien'], ['🐱','cat','el gato','le chat'], ['🐮','cow','la vaca','la vache'],
+    ['🐷','pig','el cerdo','le cochon'], ['🐴','horse','el caballo','le cheval'], ['🐑','sheep','la oveja','le mouton'],
+    ['🐔','hen','la gallina','la poule'], ['🦆','duck','el pato','le canard'], ['🐟','fish','el pez','le poisson'],
+    ['🐦','bird','el pájaro',"l'oiseau"], ['🐭','mouse','el ratón','la souris'], ['🐰','rabbit','el conejo','le lapin'],
+    ['🦁','lion','el león','le lion'], ['🐘','elephant','el elefante',"l'éléphant"], ['🐻','bear','el oso',"l'ours"],
+    ['🐵','monkey','el mono','le singe']]},
+  {id:'colours', icon:'🎨', en:'Colours', es:'Los colores', fr:'Les couleurs', words:[
+    ['🔴','red','rojo','rouge'], ['🟠','orange','naranja','orange'], ['🟡','yellow','amarillo','jaune'],
+    ['🟢','green','verde','vert'], ['🔵','blue','azul','bleu'], ['🟣','purple','morado','violet'],
+    ['🩷','pink','rosa','rose'], ['🟤','brown','marrón','marron'], ['⚫','black','negro','noir'],
+    ['⚪','white','blanco','blanc']]},
+  {id:'numbers', icon:'🔢', en:'Numbers', es:'Los números', fr:'Les nombres', words:[
+    ['1️⃣','one','uno','un'], ['2️⃣','two','dos','deux'], ['3️⃣','three','tres','trois'], ['4️⃣','four','cuatro','quatre'],
+    ['5️⃣','five','cinco','cinq'], ['6️⃣','six','seis','six'], ['7️⃣','seven','siete','sept'], ['8️⃣','eight','ocho','huit'],
+    ['9️⃣','nine','nueve','neuf'], ['🔟','ten','diez','dix']]},
+  {id:'food', icon:'🍎', en:'Food', es:'La comida', fr:'La nourriture', words:[
+    ['🍎','apple','la manzana','la pomme'], ['🍌','banana','el plátano','la banane'], ['🍞','bread','el pan','le pain'],
+    ['🧀','cheese','el queso','le fromage'], ['🥛','milk','la leche','le lait'], ['💧','water','el agua',"l'eau"],
+    ['🥚','egg','el huevo',"l'œuf"], ['🍓','strawberry','la fresa','la fraise'], ['🥕','carrot','la zanahoria','la carotte'],
+    ['🍰','cake','el pastel','le gâteau'], ['🍦','ice cream','el helado','la glace'], ['🍊','orange','la naranja',"l'orange"]]},
+  {id:'family', icon:'👪', en:'Family', es:'La familia', fr:'La famille', words:[
+    ['👩','mum','mamá','maman'], ['👨','dad','papá','papa'], ['👦','brother','el hermano','le frère'],
+    ['👧','sister','la hermana','la sœur'], ['👵','grandma','la abuela','la grand-mère'], ['👴','grandad','el abuelo','le grand-père'],
+    ['👶','baby','el bebé','le bébé'], ['👪','family','la familia','la famille']]},
+  {id:'body', icon:'👃', en:'My body', es:'El cuerpo', fr:'Le corps', words:[
+    ['👁️','eye','el ojo',"l'œil"], ['👃','nose','la nariz','le nez'], ['👂','ear','la oreja',"l'oreille"],
+    ['👄','mouth','la boca','la bouche'], ['✋','hand','la mano','la main'], ['🦶','foot','el pie','le pied'],
+    ['🦵','leg','la pierna','la jambe'], ['💪','arm','el brazo','le bras'], ['🦷','tooth','el diente','la dent'],
+    ['💇','hair','el pelo','les cheveux']]},
+  {id:'things', icon:'🏠', en:'Things', es:'Las cosas', fr:'Les objets', words:[
+    ['🏠','house','la casa','la maison'], ['🚗','car','el coche','la voiture'], ['⚽','ball','la pelota','le ballon'],
+    ['📚','book','el libro','le livre'], ['🛏️','bed','la cama','le lit'], ['🪑','chair','la silla','la chaise'],
+    ['🚪','door','la puerta','la porte'], ['🌳','tree','el árbol',"l'arbre"], ['☀️','sun','el sol','le soleil'],
+    ['🌙','moon','la luna','la lune']]},
+  {id:'phrases', icon:'👋', en:'Hello!', es:'Los saludos', fr:'Les salutations', words:[
+    ['👋','hello','hola','bonjour'], ['🚶','goodbye','adiós','au revoir'], ['🙏','please','por favor',"s'il te plaît"],
+    ['😊','thank you','gracias','merci'], ['👍','yes','sí','oui'], ['👎','no','no','non'],
+    ['🌙','good night','buenas noches','bonne nuit'], ['❓','how are you?','¿cómo estás?','ça va ?'],
+    ['📛','my name is…','me llamo…',"je m'appelle…"], ['😔','sorry','lo siento','pardon']]},
+];
+
+const LANGS = {
+  es:{name:'Español', flag:'🇪🇸', voice:'es-ES', hi:'¡Hola!', col:2,
+      praise:['¡Muy bien!','¡Genial!','¡Bravo!','¡Excelente!'], learn:'Aprender', quiz:'Jugar'},
+  fr:{name:'Français', flag:'🇫🇷', voice:'fr-FR', hi:'Bonjour !', col:3,
+      praise:['Très bien !','Super !','Bravo !','Excellent !'], learn:'Apprendre', quiz:'Jouer'},
+};
+
+// ---- speech ----
+let voices = [];
+const loadVoices = () => { voices = speechSynthesis.getVoices(); };
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function say(text, lang) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace('…', ''));
+  const code = LANGS[lang].voice;
+  u.lang = code; u.rate = 0.8;
+  const v = voices.find(v => v.lang.replace('_', '-') === code) || voices.find(v => v.lang.startsWith(lang));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+// ---- stars, saved per language+topic ----
+const STARS_KEY = 'hb-stars';
+const stars = JSON.parse(localStorage.getItem(STARS_KEY) || '{}');
+const starHtml = n => '<span class="stars">' + [1,2,3].map(i => `<span class="${i <= n ? 'on' : 'off'}">★</span>`).join('') + '</span>';
+
+// ---- helpers ----
+const app = document.getElementById('app');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+const header = (title, back) => `<header>${back ? `<button class="back" onclick="${back}" aria-label="Back">←</button>` : '<span class="spacer"></span>'}<h1>${title}</h1><span class="spacer"></span></header>`;
+
+let lang = null, topic = null, idx = 0, quiz = null, timer = null;
+const word = w => w[LANGS[lang].col];
+
+// ---- screens ----
+function home() {
+  clearTimeout(timer);
+  app.innerHTML = header('Hola Bonjour') + `<p class="lead">Which language today?</p><div class="langs">` +
+    Object.entries(LANGS).map(([k, L]) => {
+      const tot = TOPICS.reduce((s, t) => s + (stars[k + ':' + t.id] || 0), 0);
+      return `<button class="lang" onclick="chooseLang('${k}')"><span class="flag">${L.flag}</span>
+        <span class="nm">${L.name}</span><span class="hi">${L.hi}</span><span class="tot">★ ${tot} / ${TOPICS.length * 3}</span></button>`;
+    }).join('') + `</div>`;
+}
+function chooseLang(k) { lang = k; say(LANGS[k].hi, k); topics(); }
+
+function topics() {
+  clearTimeout(timer);
+  const L = LANGS[lang];
+  app.innerHTML = header(L.flag + ' ' + L.name, 'home()') + `<div class="topics">` +
+    TOPICS.map((t, i) => `<button class="topic" onclick="chooseTopic(${i})"><span class="ic">${t.icon}</span>
+      <span class="fn">${t[lang]}</span><span class="en">${t.en}</span>${starHtml(stars[lang + ':' + t.id] || 0)}</button>`).join('') + `</div>`;
+}
+function chooseTopic(i) { topic = TOPICS[i]; say(topic[lang], lang); modes(); }
+
+function modes() {
+  clearTimeout(timer);
+  const L = LANGS[lang];
+  app.innerHTML = header(topic.icon + ' ' + topic[lang], 'topics()') + `<div class="modes">
+    <button class="mode m-learn" onclick="learn(0)">📖 ${L.learn}<small>Look, listen and say it</small></button>
+    <button class="mode m-quiz" onclick="startQuiz()">🎯 ${L.quiz}<small>Listen and find the picture</small></button>
+  </div><p class="lead">Best: ${starHtml(stars[lang + ':' + topic.id] || 0)}</p>`;
+}
+
+function learn(i) {
+  idx = i;
+  const w = topic.words[i], n = topic.words.length, last = i === n - 1;
+  app.innerHTML = header(topic.icon + ' ' + topic[lang], 'modes()') + `
+    <button class="card" onclick="say(word(topic.words[idx]), lang)">
+      <span class="pic">${w[0]}</span><span class="word">${word(w)}</span><span class="eng">${w[1]}</span><span class="tap">🔊 tap to hear it again</span>
+    </button>
+    <div class="nav"><button class="round" onclick="learn(idx-1)" ${i === 0 ? 'disabled' : ''} aria-label="Previous">◀</button>
+      <span class="count">${i + 1} / ${n}</span>
+      <button class="round" onclick="learn(idx+1)" ${last ? 'disabled' : ''} aria-label="Next">▶</button></div>` +
+    (last ? `<button class="go" onclick="startQuiz()">🎯 Ready for the game?</button>` : '');
+  say(word(w), lang);
+}
+
+function startQuiz() { quiz = {qs: shuffle(topic.words).slice(0, 10), i: 0, marks: []}; question(); }
+
+function question() {
+  const w = quiz.qs[quiz.i];
+  const opts = shuffle([w, ...shuffle(topic.words.filter(x => x !== w)).slice(0, 3)]);
+  quiz.opts = opts; quiz.locked = false;
+  const dots = quiz.qs.map((_, k) => `<i class="${quiz.marks[k] === true ? 'ok' : quiz.marks[k] === false ? 'no' : k === quiz.i ? 'now' : ''}"></i>`).join('');
+  app.innerHTML = header(topic.icon + ' ' + topic[lang], 'modes()') + `<div class="dots">${dots}</div>
+    <div class="q"><button class="speak" onclick="say(word(quiz.qs[quiz.i]), lang)" aria-label="Hear it again">🔊</button>
+      <span class="word">${word(w)}</span></div>
+    <div class="opts">` + opts.map((o, k) => `<button class="opt" onclick="answer(${k}, this)"><span class="pic">${o[0]}</span><span class="eng">${o[1]}</span></button>`).join('') + `</div>`;
+  say(word(w), lang);
+}
+
+function answer(k, el) {
+  if (quiz.locked) return;
+  quiz.locked = true;
+  const w = quiz.qs[quiz.i], ok = quiz.opts[k] === w;
+  quiz.marks[quiz.i] = ok;
+  if (ok) { el.classList.add('right'); say(pick(LANGS[lang].praise), lang); }
+  else {
+    el.classList.add('wrong');
+    app.querySelectorAll('.opt')[quiz.opts.indexOf(w)].classList.add('right');
+    say(word(w), lang);
+  }
+  timer = setTimeout(() => { quiz.i++; quiz.i < quiz.qs.length ? question() : result(); }, ok ? 1400 : 2200);
+}
+
+function result() {
+  const score = quiz.marks.filter(Boolean).length, total = quiz.qs.length;
+  const s = score === total ? 3 : score >= total * 0.7 ? 2 : score >= total * 0.4 ? 1 : 0;
+  const key = lang + ':' + topic.id;
+  const best = s > (stars[key] || 0);
+  if (best) { stars[key] = s; localStorage.setItem(STARS_KEY, JSON.stringify(stars)); }
+  app.innerHTML = header(topic.icon + ' ' + topic[lang], 'modes()') + `<div class="result">
+    <span class="big">${s === 3 ? '🏆' : s === 2 ? '🎉' : s === 1 ? '👍' : '💪'}</span>
+    ${starHtml(s)}<p><b>${score}</b> out of <b>${total}</b></p>${best && s ? '<p>New best!</p>' : ''}
+    <button class="go" onclick="startQuiz()">🔁 Play again</button>
+    <button class="go" style="background:#4aa3ff" onclick="topics()">Pick another topic</button></div>`;
+  say(s >= 2 ? pick(LANGS[lang].praise) : (lang === 'es' ? '¡Otra vez!' : 'Encore !'), lang);
+}
+
+home();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
